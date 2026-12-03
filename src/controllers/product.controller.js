@@ -18,6 +18,11 @@ const TODOS_LOS_TIPOS = [
   ...TIPOS_LIBRA,
 ];
 
+const ERROR_PRECIO_COMPRA = "El precio de compra debe ser un número mayor o igual a cero";
+
+const esPrecioCompraValido = (precioCompra) =>
+  precioCompra === null || (Number.isFinite(precioCompra) && precioCompra >= 0);
+
 /**
  * ============================================================
  * HELPERS
@@ -313,9 +318,9 @@ export const crearProducto = async (req, res) => {
       });
     }
 
-    if (precioCompra !== null && (!Number.isFinite(precioCompra) || precioCompra < 0)) {
+    if (!esPrecioCompraValido(precioCompra)) {
       return res.status(400).json({
-        message: "El precio de compra debe ser un número mayor o igual a cero",
+        message: ERROR_PRECIO_COMPRA,
       });
     }
 
@@ -519,24 +524,28 @@ export const actualizarStockMinimo = async (req, res) => {
 export const actualizarPrecios = async (req, res) => {
   try {
     const { id } = req.params;
-    const { precios } = req.body;
+    const { precios, precioCompra } = req.body;
 
     // -----------------------------------------
     // VALIDAR ARRAY
     // -----------------------------------------
 
-    if (!Array.isArray(precios)) {
+    if (!Array.isArray(precios) && (precios !== undefined || precioCompra === undefined)) {
       return res.status(400).json({
         message:
           "Los precios deben enviarse como un arreglo",
       });
     }
 
-    if (precios.length === 0) {
+    if (precios?.length === 0) {
       return res.status(400).json({
         message:
           "Debe existir al menos un precio",
       });
+    }
+
+    if (precioCompra !== undefined && !esPrecioCompraValido(precioCompra)) {
+      return res.status(400).json({ message: ERROR_PRECIO_COMPRA });
     }
 
     // -----------------------------------------
@@ -558,7 +567,7 @@ export const actualizarPrecios = async (req, res) => {
     // VALIDAR CADA PRECIO
     // -----------------------------------------
 
-    for (const precio of precios) {
+    for (const precio of precios ?? []) {
       const errorPrecio = validarPrecio(
         precio,
         producto.unidadStock
@@ -575,7 +584,12 @@ export const actualizarPrecios = async (req, res) => {
     // GUARDAR PRECIOS
     // -----------------------------------------
 
-    producto.precios = precios;
+    if (precios !== undefined) {
+      producto.precios = precios;
+    }
+    if (precioCompra !== undefined) {
+      producto.precioCompra = precioCompra;
+    }
 
     await producto.save();
 

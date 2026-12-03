@@ -157,6 +157,8 @@ const saleSchema = new mongoose.Schema(
   }
 );
 
+saleSchema.index({ userId: 1, createdAt: -1, _id: -1 });
+
 export { TIPOS_PRESENTACION };
 
 export default mongoose.models.Sale ||

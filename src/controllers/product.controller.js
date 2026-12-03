@@ -281,6 +281,7 @@ export const crearProducto = async (req, res) => {
       nombre,
       unidadStock,
       precios,
+      precioCompra = null,
       stock,
       stockMinimo,
       imagen,
@@ -309,6 +310,12 @@ export const crearProducto = async (req, res) => {
       return res.status(400).json({
         message:
           "unidadStock debe ser 'unidad' o 'libra'",
+      });
+    }
+
+    if (precioCompra !== null && (!Number.isFinite(precioCompra) || precioCompra < 0)) {
+      return res.status(400).json({
+        message: "El precio de compra debe ser un número mayor o igual a cero",
       });
     }
 
@@ -421,6 +428,7 @@ if (
       nombre: nombre.trim(),
       unidadStock,
       precios,
+      precioCompra,
       stock: stockNumerico,
       stockMinimo: stockMinimoNumerico,
       vence,

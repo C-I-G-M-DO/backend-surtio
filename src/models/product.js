@@ -121,6 +121,17 @@ const productSchema = new mongoose.Schema(
       default: [],
     },
 
+    // Precio de compra en RD$ por unidad de stock (unidad o libra).
+    precioCompra: {
+      type: Number,
+      default: null,
+      min: 0,
+      validate: {
+        validator: (value) => value === null || Number.isFinite(value),
+        message: "El precio de compra debe ser un número válido.",
+      },
+    },
+
     stock: {
       type: Number,
       required: true,
